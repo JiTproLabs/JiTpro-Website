@@ -31,6 +31,9 @@ import EconomicCase from './pages/investor/EconomicCase';
 import InvestorAppendix from './pages/investor/InvestorAppendix';
 import InvestorDeckPage from './pages/investor/InvestorDeckPage';
 import FAQ from './pages/FAQ';
+import TheJiTproAdvantage from './pages/TheJiTproAdvantage';
+import FAQLegacy from './pages/FAQLegacy';
+import RobotsNoindex from './components/RobotsNoindex';
 import MainLayout from './components/MainLayout';
 import Admin from './pages/Admin';
 import AdminApproved from './pages/AdminApproved';
@@ -50,6 +53,7 @@ const DemoLab = lazy(() => import('./demo-lab/DemoLab'));
 const TableFidelityTest = lazy(() => import('./demo-lab/TableFidelityTest'));
 const ScheduleLab = lazy(() => import('./demo-lab/schedule/ScheduleLab'));
 const ScreenCompareLab = lazy(() => import('./demo-lab/ScreenCompareLab'));
+const ProcurementChainLab = lazy(() => import('./demo-lab/procurement-chain/ProcurementChainLab'));
 const ProductRegisterScreen = lazy(() => import('./components/demo/screens/ProductRegisterScreen'));
 const CommitmentRegisterLive = lazy(() => import('./components/demo/screens/CommitmentRegisterScreen'));
 const ScopeGapAnalysisScreen = lazy(() => import('./components/demo/screens/ScopeGapAnalysisScreen'));
@@ -120,6 +124,7 @@ function App() {
             <Route path="/demo-lab/table-test" element={<Suspense fallback={null}><TableFidelityTest /></Suspense>} />
             <Route path="/demo-lab/procurement-schedule" element={<Suspense fallback={null}><ScheduleLab initial="inspect" /></Suspense>} />
             <Route path="/demo-lab/procurement-schedule-compare" element={<Suspense fallback={null}><ScheduleLab initial="compare" /></Suspense>} />
+            <Route path="/demo-lab/procurement-chain" element={<Suspense fallback={null}><ProcurementChainLab /></Suspense>} />
             <Route path="/demo-lab/product-register" element={<Suspense fallback={null}><ScreenCompareLab component={ProductRegisterScreen} reference="product-register" title="Product Register" /></Suspense>} />
             <Route path="/demo-lab/product-register-compare" element={<Suspense fallback={null}><ScreenCompareLab component={ProductRegisterScreen} reference="product-register" title="Product Register" initial="side" /></Suspense>} />
             <Route path="/demo-lab/commitment-register-live" element={<Suspense fallback={null}><ScreenCompareLab component={CommitmentRegisterLive} reference="commitment-capture" title="Commitment Register (production)" initial="live" /></Suspense>} />
@@ -156,6 +161,18 @@ function App() {
           <Route path="/contact/owner" element={<Navigate to="/contact" replace />} />
           <Route path="/thank-you" element={<ThankYou />} />
           <Route path="/faq" element={<FAQ />} />
+          {/* The original FAQ, preserved unchanged for reference after the new FAQ
+              replaced it (Design System §65). Unlisted: not in navigation,
+              noindex, nofollow. */}
+          <Route
+            path="/faq-legacy"
+            element={
+              <>
+                <RobotsNoindex />
+                <FAQLegacy />
+              </>
+            }
+          />
           {/* Lead magnet: the indexable campaign landing page, and the
               destination every CTA links to so the offer still works without
               JavaScript (lead-gen plan D1.1). */}
@@ -163,6 +180,17 @@ function App() {
           {/* Linked from the capture form's fine print, and from the footer
               in Sprint 5 (D3.7). */}
           <Route path="/privacy" element={<Privacy />} />
+          {/* UNLAUNCHED draft (Design System §83, issue #95): noindex, nofollow, not in
+              navigation, the footer or any sitemap, and not linked from any page. */}
+          <Route
+            path="/the-jitpro-advantage"
+            element={
+              <>
+                <RobotsNoindex />
+                <TheJiTproAdvantage />
+              </>
+            }
+          />
           <Route path="/demo" element={<Demo />} />
           {/* Unlisted — not in nav. Direct-link only. Plan to re-integrate later. */}
           <Route path="/homepage-concept" element={<HomepageConcept />} />

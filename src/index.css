@@ -1,7 +1,8 @@
 /* Inter Tight 400 and 500 are required by the JiTpro demo UI system
    (src/components/demo), which sets its application type in that face. The
-   marketing site itself continues to use 600/700/800 only. */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+   marketing site itself continues to use 600/700/800 only. Italic 800 is
+   loaded for one use only: the contractor page Why Now warning (§57.2). */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:ital,wght@0,400;0,500;0,600;0,700;0,800;1,800&family=JetBrains+Mono:wght@400;500;700&display=swap');
 
 
 @import 'tailwindcss';
@@ -32,6 +33,10 @@
      else. Not a brand color, not an accent, not an interaction state. */
   --jp-success: #059669;
 
+  /* Campaign warning red (§8.8, §57.2): the contractor page Why Now
+     financial warning only. Not an error state, not an accent elsewhere. */
+  --jp-warning-red: #990000;
+
   /* Neutrals (§8.8) */
   --jp-background: #020617; /* page canvas — the deepest surface */
   --jp-surface: #0f172a; /* elevated / alternating dark surface */
@@ -58,6 +63,15 @@
      against it (§8.1.1, amber on light surfaces). Hierarchy is ink. */
   --jp-surface-light: #f1f5f9; /* role inversion of --jp-text-primary */
   --jp-ink-secondary: #475569; /* body and structural linework on light */
+  --jp-surface-white: #ffffff; /* raised light zone within a light act (§8.8, 2026-11-05) */
+
+  /* Scoped to The race to the bottom, light colorway (§8.8, §83.1 item 2,
+     2026-11-25), Compete from a position of strength (§83.1 item 4) and The
+     compounding advantage (§83.1 item 6, both 2026-11-27), and the ivory alone for the closing (§83.1 item 7,
+     2026-11-27): the warm ivory sampled from the race artwork, and the deep
+     amber that carries amber text on it (brand amber is 1.94:1 there). */
+  --jp-surface-ivory: #f9f2eb;
+  --jp-amber-ink: #a84d08; /* 5.07:1 on --jp-surface-ivory */
 }
 
 /*
@@ -74,6 +88,7 @@
   --color-jp-brand-amber-active: var(--jp-brand-amber-active);
 
   --color-jp-success: var(--jp-success);
+  --color-jp-warning-red: var(--jp-warning-red);
 
   --color-jp-background: var(--jp-background);
   --color-jp-surface: var(--jp-surface);
@@ -84,6 +99,9 @@
 
   --color-jp-surface-light: var(--jp-surface-light);
   --color-jp-ink-secondary: var(--jp-ink-secondary);
+  --color-jp-surface-white: var(--jp-surface-white);
+  --color-jp-surface-ivory: var(--jp-surface-ivory);
+  --color-jp-amber-ink: var(--jp-amber-ink);
 }
 
 /*
@@ -229,6 +247,40 @@
   @media (prefers-reduced-motion: reduce) {
     html {
       scroll-behavior: auto;
+    }
+  }
+
+  /* THE FOUR-STEP STICKY STACK (Design System §46.11, Decision Log
+     2026-11-06). Each step panel sticks as it reaches the top of the view and
+     the next panel, later in the DOM and so painted above it, scrolls up over
+     it: four sheets stacked by the reader's own scroll. Pure position:sticky -
+     nothing is animated, intercepted or snapped. The panels stick inside their
+     own list, so after Step 04 the stack scrolls away as ordinary content.
+
+     `--jp-stack-top` is set per panel by KnowWhatsComingSection: the sticky
+     navigation's height for a panel that fits the view, or a negative offset
+     for a taller one (Step 03), so it scrolls fully into view and sticks only
+     once its bottom edge is reached. The fallback is the navigation bar's
+     h-20 plus its 1px border.
+
+     Only from lg, only on a view tall enough to hold a panel, and only when
+     motion is welcome; otherwise the panels are ordinary content. */
+  @media (min-width: 64rem) and (min-height: 40rem) and (prefers-reduced-motion: no-preference) {
+    .jp-step-stack {
+      position: sticky;
+      top: var(--jp-stack-top, calc(5rem + 1px));
+    }
+
+    /* THE PASSING EDGE (Decision Log 2026-11-06). Each INCOMING panel (02-04)
+       casts one tight shadow upward from its top hairline onto the panel it is
+       covering, so it reads as a sheet passing over another. Negative spread
+       keeps it a thin band at the edge, never a card shadow; the colour is the
+       page ink mixed down, so no colour literal exists. Every step covers
+       something (Step 01 covers the intro panel); the intro covers nothing and
+       casts none. Inside this block only, so it exists only while the panels
+       actually stack. */
+    .jp-step-cover {
+      box-shadow: 0 -10px 18px -14px color-mix(in srgb, var(--jp-background) 38%, transparent);
     }
   }
 
@@ -404,6 +456,118 @@
 
 @media (prefers-reduced-motion: reduce) {
   .jp-stage-body-in {
+    animation: none;
+  }
+}
+
+/* The homepage hero's three-act headline (Design System §20.1, Decision Log
+   2026-11-15): the problem → the turning point → the outcome, in one region.
+
+   One shared clock (§46.3): ProfitHero.tsx derives every act's start and
+   duration from a single ordered list of stages and sets them on the act as
+   custom properties; nothing here restates a time.
+
+   The treatment, fade and blur: a DISSOLVE loses opacity, gains a blur and
+   rises very slightly, a soft haze rather than a cut; a RESOLVE comes from
+   transparent and blurred to sharp and opaque, in place.
+
+   The RESTING state is the outcome: Acts 1 and 2 are invisible at rest and
+   exist only inside their animations, and Act 3 is visible at rest. If the
+   animation cannot run, or under reduced motion (§46.5), the outcome shows.
+   Opacity, filter and transform only, so nothing around the headline moves. */
+@keyframes jp-hero-dissolve {
+  from {
+    opacity: 1;
+    filter: blur(0);
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    opacity: 0;
+    filter: blur(0.12em);
+    transform: translate3d(0, -0.08em, 0);
+  }
+}
+
+@keyframes jp-hero-resolve {
+  from {
+    opacity: 0;
+    filter: blur(0.12em);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
+/* Act 1, the problem: visible from the first frame (the dissolve's held first
+   frame), then dissolves. */
+.jp-hero-act-problem {
+  opacity: 0;
+  animation: jp-hero-dissolve var(--jp-hero-out-duration) cubic-bezier(0.4, 0, 0.6, 1)
+    var(--jp-hero-out-delay) both;
+}
+
+/* Act 2, the turning point: resolves, holds, dissolves. The resolve fills
+   backwards (hidden until it starts) and forwards (shown until the dissolve
+   starts); the dissolve fills forwards only, so it never masks the resolve. */
+.jp-hero-act-turn {
+  opacity: 0;
+  animation:
+    jp-hero-resolve var(--jp-hero-in-duration) cubic-bezier(0, 0, 0.58, 1)
+      var(--jp-hero-in-delay) both,
+    jp-hero-dissolve var(--jp-hero-out-duration) cubic-bezier(0.4, 0, 0.6, 1)
+      var(--jp-hero-out-delay) forwards;
+}
+
+/* Act 3, the outcome: resolves and stays. */
+.jp-hero-act-outcome {
+  animation: jp-hero-resolve var(--jp-hero-in-duration) cubic-bezier(0, 0, 0.58, 1)
+    var(--jp-hero-in-delay) both;
+}
+
+/* The supporting statement, revealed after the outcome (§20.1, Decision Log
+   2026-11-15): opacity only, reusing `hero-fade-in`. It holds its layout space
+   throughout (opacity never affects layout) and is visible at rest. */
+.jp-hero-statement-reveal {
+  animation: hero-fade-in var(--jp-hero-in-duration) ease-out var(--jp-hero-in-delay) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jp-hero-act-problem,
+  .jp-hero-act-turn,
+  .jp-hero-act-outcome,
+  .jp-hero-statement-reveal {
+    animation: none;
+  }
+}
+
+/* The procurement marquee (§20.1 and §46.6 recorded exception, Decision
+   Log 2026-11-17). One track holding --jp-marquee-copies identical copies
+   (enough that the track outruns the widest screen) travels right, the
+   way the chevrons point (founder direction, 2026-11-17), at constant speed
+   (§46.4) by exactly one copy's width, so the loop is seamless. One
+   declaration drives the whole band (§46.3); the duration is set on the
+   track by ProcurementSection.tsx. It runs continuously, with no pause on
+   hover, focus or a control (founder direction, 2026-11-17). Under reduced
+   motion it does not run: the component shows the sequence once, static. */
+@keyframes jp-marquee-travel {
+  /* Both ends sit one chevron further left, so the band's left edge never
+     reaches the track's empty start: the chevron entering from the left is
+     always drawn, and the loop has no seam. */
+  from {
+    transform: translate3d(calc(-100% / var(--jp-marquee-copies, 2) - var(--chev-w, 0px)), 0, 0);
+  }
+  to {
+    transform: translate3d(calc(-1 * var(--chev-w, 0px)), 0, 0);
+  }
+}
+
+.jp-marquee-track {
+  animation: jp-marquee-travel var(--jp-marquee-duration) linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jp-marquee-track {
     animation: none;
   }
 }
