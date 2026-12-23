@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Check } from 'lucide-react';
 import {
   BUSINESS_MODEL,
-  COMPARISON,
   ENGAGEMENT,
   FINAL_CTA,
   FINANCIAL_SENSE,
@@ -11,7 +10,6 @@ import {
   PRICING,
   PRICING_META,
   SUPPORT,
-  formatFee,
 } from '../content/pricingContent';
 
 /**
@@ -24,6 +22,17 @@ import {
  * the Project Readiness Engagement and optional Ongoing Procurement Support
  * side by side, follows the hero directly. Copy lives in
  * src/content/pricingContent.ts.
+ *
+ * Revision 4 (2026-12-21): the engagement's example fees are categorised by the
+ * completeness of the project documentation, each with a short description, and
+ * the deliverables sit under the heading *Your JiTpro Procurement Playbook*.
+ *
+ * Revision 5 (2026-12-22): an intro, fee ranges for three illustrative contract
+ * values (percentage range beneath each), and *What determines your fee?*.
+ *
+ * Revision 6 (2026-12-22): from the founder's mockup, two full-width panels
+ * stacked: the engagement (white, two columns, the Playbook below a hairline)
+ * and ongoing support (navy, two columns). The service comparison is retired.
  */
 
 const CONTAINER = 'mx-auto max-w-7xl px-6 sm:px-8 lg:px-10';
@@ -75,6 +84,10 @@ const PANEL_TITLE = 'font-heading text-[1.5rem] font-extrabold leading-[1.15] tr
 const PANEL_TAG = 'mt-2 font-mono text-xs font-bold uppercase tracking-[0.18em] text-jp-ink-secondary sm:text-[0.8125rem]';
 const BODY = 'text-[1rem] leading-[1.6] text-jp-ink-secondary sm:text-[1.0625rem]';
 const EMPHASIS = 'font-heading text-[1.0625rem] font-bold leading-[1.4] text-jp-background sm:text-[1.125rem]';
+/** The fee table's caption and *What determines your fee?* share one subheading register (§82.2, rev. 6). */
+const SUBHEADING = 'font-heading text-[1.25rem] font-extrabold leading-[1.2] tracking-[-0.015em] text-jp-background sm:text-[1.375rem]';
+/** Both full-width service panels (§82.2, rev. 6). */
+const PANEL_PADDING = 'p-6 sm:p-8 lg:p-10';
 
 function usePageMeta(title: string, description: string) {
   useEffect(() => {
@@ -161,52 +174,74 @@ function EngagementPanel() {
   return (
     <article
       aria-labelledby="engagement-heading"
-      className="rounded-2xl border-t-[3px] border-jp-background bg-jp-surface-white p-6 shadow-[0_24px_48px_-36px_var(--jp-ink-secondary)] sm:p-8"
+      className={`${PANEL_PADDING} rounded-2xl border-t-[3px] border-jp-background bg-jp-surface-white shadow-[0_24px_48px_-36px_var(--jp-ink-secondary)]`}
     >
       <h3 id="engagement-heading" className={PANEL_TITLE}>
         {ENGAGEMENT.name}
       </h3>
       <p className={PANEL_TAG}>{ENGAGEMENT.tag}</p>
 
-      <table className="mt-6 w-full border-collapse text-left">
-        <caption className="pb-3 text-left font-heading text-[1rem] font-bold text-jp-background">{ENGAGEMENT.exampleCaption}</caption>
-        <thead>
-          <tr className="border-b border-jp-background">
-            <th scope="col" className="py-2 font-mono text-xs font-bold uppercase tracking-[0.14em] text-jp-ink-secondary">
-              {ENGAGEMENT.columns[0]}
-            </th>
-            <th scope="col" className="py-2 text-right font-mono text-xs font-bold uppercase tracking-[0.14em] text-jp-ink-secondary">
-              {ENGAGEMENT.columns[1]}
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {ENGAGEMENT.rows.map(({ stage, fee }) => (
-            <tr key={stage} className="border-b border-jp-ink-secondary/20">
-              <th scope="row" className="py-3.5 font-heading text-[1.0625rem] font-semibold text-jp-background">
-                {stage}
-              </th>
-              <td className="py-3.5 text-right font-heading text-[1.375rem] font-extrabold tabular-nums tracking-[-0.015em] text-jp-background sm:text-[1.5rem]">
-                {formatFee(fee)}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      {/* From `lg`: the fee basis and table left, what determines the fee right, divided by a hairline (§82.2, rev. 6). */}
+      <div className="mt-7 lg:grid lg:grid-cols-2">
+        <div className="lg:pr-12">
+          <p className={BODY}>{ENGAGEMENT.intro}</p>
 
-      <p className={`mt-4 ${BODY}`}>{ENGAGEMENT.explanation}</p>
-      <p className="mt-2 text-[0.9375rem] leading-[1.55] text-jp-ink-secondary">{ENGAGEMENT.disclaimer.join(' ')}</p>
-      <p className={`mt-5 ${EMPHASIS}`}>{ENGAGEMENT.promise}</p>
+          <table className="mt-7 w-full border-collapse text-left">
+            <caption className={`pb-3 text-left ${SUBHEADING}`}>{ENGAGEMENT.exampleCaption}</caption>
+            <thead>
+              <tr className="border-b border-jp-background">
+                <th scope="col" className="py-2 font-mono text-xs font-bold uppercase tracking-[0.14em] text-jp-ink-secondary">
+                  {ENGAGEMENT.columns[0]}
+                </th>
+                <th scope="col" className="py-2 text-right font-mono text-xs font-bold uppercase tracking-[0.14em] text-jp-ink-secondary">
+                  {ENGAGEMENT.columns[1]}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {ENGAGEMENT.rows.map(({ contractValue, percentRange, feeRange }) => (
+                <tr key={contractValue} className="border-b border-jp-ink-secondary/20">
+                  <th scope="row" className="py-3.5 pr-4 text-left align-middle">
+                    <span className="block font-heading text-[1.0625rem] font-semibold whitespace-nowrap text-jp-background">{contractValue}</span>
+                    <span className="mt-0.5 block text-[0.875rem] font-normal leading-[1.45] tabular-nums whitespace-nowrap text-jp-ink-secondary">
+                      {percentRange}
+                    </span>
+                  </th>
+                  <td className="py-3.5 text-right font-heading text-[1.125rem] font-extrabold tabular-nums tracking-[-0.015em] text-jp-background sm:text-[1.5rem]">
+                    {feeRange}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
 
-      <div className="mt-6 border-t border-jp-ink-secondary/20 pt-5">
-        <p className={BODY}>{ENGAGEMENT.deliverablesIntro}</p>
-        <ol className="mt-3 grid gap-x-6 gap-y-1.5 sm:grid-cols-2">
-          {ENGAGEMENT.deliverables.map((name, i) => (
-            <li key={name} className="flex items-baseline gap-2.5 text-[0.9375rem] font-semibold text-jp-background">
-              <span aria-hidden="true" className="font-mono text-xs font-bold text-jp-ink-secondary">
-                {String(i + 1).padStart(2, '0')}
-              </span>
-              {name}
+        <div className="mt-8 border-t border-jp-ink-secondary/20 pt-8 lg:mt-0 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-12">
+          <h4 className={SUBHEADING}>{ENGAGEMENT.factorsHeading}</h4>
+          <dl className="mt-5 space-y-5">
+            {ENGAGEMENT.factors.map(({ name, description }) => (
+              <div key={name}>
+                <dt className="font-heading text-[1.125rem] font-bold leading-[1.3] text-jp-background">{name}</dt>
+                <dd className={`mt-1 ${BODY}`}>{description}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </div>
+
+      <p className="mt-8 text-[0.9375rem] leading-[1.55] text-jp-ink-secondary">{ENGAGEMENT.disclaimer.join(' ')}</p>
+      <p className={`mt-3 ${EMPHASIS}`}>{ENGAGEMENT.promise}</p>
+
+      {/* The Playbook: the engagement's primary deliverable, at the panel-title register. */}
+      <div className="mt-8 border-t border-jp-ink-secondary/20 pt-8">
+        <h4 className={PANEL_TITLE}>{ENGAGEMENT.deliverablesHeading}</h4>
+        <p className={`mt-3 ${BODY}`}>{ENGAGEMENT.deliverablesIntro}</p>
+        {/* Ordered list, read in order; the amber checks are decorative on the light panel (§8.8). */}
+        <ol className="mt-6 grid gap-x-12 gap-y-3.5 sm:grid-cols-2">
+          {ENGAGEMENT.deliverables.map((name) => (
+            <li key={name} className="flex gap-3 font-heading text-[1.0625rem] font-bold leading-[1.35] text-jp-background sm:text-[1.125rem]">
+              <Check aria-hidden="true" strokeWidth={3} className="mt-0.5 size-5 shrink-0 text-jp-brand-amber" />
+              <span>{name}</span>
             </li>
           ))}
         </ol>
@@ -217,50 +252,31 @@ function EngagementPanel() {
 
 function SupportPanel() {
   return (
-    <article aria-labelledby="support-heading" className="rounded-2xl border border-jp-ink-secondary/25 p-6 sm:p-8">
-      <h3 id="support-heading" className={PANEL_TITLE}>
-        {SUPPORT.name}
-      </h3>
-      <p className={PANEL_TAG}>{SUPPORT.tag}</p>
-      <p className={`mt-6 ${BODY}`}>{SUPPORT.paragraph}</p>
-      <p className={`mt-4 ${BODY}`}>{SUPPORT.listIntro}</p>
-      <ul className="mt-3 space-y-2.5">
-        {SUPPORT.items.map((item) => (
-          <li key={item} className="flex gap-3 text-[1rem] leading-[1.5] text-jp-background sm:text-[1.0625rem]">
-            <Check aria-hidden="true" strokeWidth={2.5} className="mt-1 size-4 shrink-0 text-jp-background" />
-            <span>{item}</span>
-          </li>
-        ))}
-      </ul>
-      <p className="mt-5 text-[0.9375rem] leading-[1.55] text-jp-ink-secondary">{SUPPORT.note}</p>
-      <p className={`mt-5 ${EMPHASIS}`}>{SUPPORT.promise}</p>
-    </article>
-  );
-}
-
-function Comparison() {
-  return (
-    <div className="mt-12 sm:mt-14">
-      <h3 className="font-mono text-xs font-bold uppercase tracking-[0.22em] text-jp-ink-secondary sm:text-sm">{COMPARISON.heading}</h3>
-      <div className="mt-4 grid gap-4 lg:grid-cols-2 lg:gap-6">
-        {COMPARISON.services.map(({ name, points }, i) => (
-          <div
-            key={name}
-            className={`rounded-xl p-5 sm:p-6 ${i === 0 ? 'bg-jp-background text-jp-text-primary' : 'border border-jp-background/80 bg-jp-surface-white text-jp-background'}`}
-          >
-            <h4 className="font-heading text-[1.125rem] font-bold">{name}</h4>
-            <ul className="mt-3 space-y-1.5">
-              {points.map((point) => (
-                <li key={point} className="flex gap-2.5 text-[0.9375rem] leading-[1.5]">
-                  <span aria-hidden="true" className={`mt-[0.55rem] size-1.5 shrink-0 rounded-full ${i === 0 ? 'bg-jp-brand-amber' : 'bg-jp-background'}`} />
-                  <span className={i === 0 ? 'text-jp-text-secondary' : 'text-jp-ink-secondary'}>{point}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
+    <article aria-labelledby="support-heading" className={`${PANEL_PADDING} rounded-2xl bg-jp-background lg:grid lg:grid-cols-2`}>
+      <div className="lg:pr-12">
+        <h3 id="support-heading" className={`${PANEL_TITLE} text-jp-text-primary`}>
+          {SUPPORT.name}
+        </h3>
+        <p className="mt-2 font-mono text-xs font-bold uppercase tracking-[0.18em] text-jp-text-secondary sm:text-[0.8125rem]">{SUPPORT.tag}</p>
+        <div className="mt-6 space-y-4 text-[1rem] leading-[1.6] text-jp-text-secondary sm:text-[1.0625rem]">
+          <p>{SUPPORT.paragraph}</p>
+          <p id="support-list-intro">{SUPPORT.listIntro}</p>
+        </div>
+        <p className="mt-4 text-[0.9375rem] leading-[1.55] text-jp-text-secondary">{SUPPORT.note}</p>
+        <p className="mt-5 font-heading text-[1.0625rem] font-bold leading-[1.4] text-jp-text-primary sm:text-[1.125rem]">{SUPPORT.promise}</p>
       </div>
-    </div>
+
+      <div className="mt-8 border-t border-jp-border/20 pt-8 lg:mt-0 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-12">
+        <ul aria-labelledby="support-list-intro" className="space-y-4">
+          {SUPPORT.items.map((item) => (
+            <li key={item} className="flex gap-3.5 text-[1rem] leading-[1.5] text-jp-text-primary sm:text-[1.0625rem]">
+              <Check aria-hidden="true" strokeWidth={3} className="mt-0.5 size-5 shrink-0 text-jp-brand-amber" />
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </article>
   );
 }
 
@@ -275,18 +291,17 @@ function PricingSection() {
           >
             {PRICING.heading}
           </h2>
-          <div className={`mt-4 space-y-3 lg:mt-1 ${BODY} sm:text-[1.125rem]`}>
+          {/* From `lg`: a decorative amber rule beside the intro, as in the founder's mockup (§82.2, rev. 6; §8.8). */}
+          <div className={`mt-4 space-y-3 lg:mt-1 lg:border-l-2 lg:border-jp-brand-amber lg:pl-8 ${BODY} sm:text-[1.125rem]`}>
             <p className="font-semibold text-jp-background">{PRICING.intro[0]}</p>
             <p>{PRICING.intro[1]}</p>
           </div>
         </div>
 
-        <div className="mt-10 grid items-start gap-6 lg:mt-12 lg:grid-cols-2 lg:gap-8">
+        <div className="mt-10 space-y-6 lg:mt-12 lg:space-y-8">
           <EngagementPanel />
           <SupportPanel />
         </div>
-
-        <Comparison />
       </div>
     </section>
   );
@@ -314,7 +329,7 @@ function FinancialSense() {
               <p key={p}>{p}</p>
             ))}
           </div>
-          {/* The economic statement, used exactly as approved and set prominently (§82.2). Amber on light is decorative only (§8.8). */}
+          {/* The closing statement, used exactly as approved and set prominently (§82.2). Amber on light is decorative only (§8.8). */}
           <p className="mt-8 border-l-4 border-jp-brand-amber pl-5 font-heading text-[1.625rem] font-extrabold leading-[1.2] tracking-[-0.02em] text-balance text-jp-background sm:text-[2rem]">
             {FINANCIAL_SENSE.statement}
           </p>
