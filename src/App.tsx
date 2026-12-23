@@ -32,6 +32,7 @@ import InvestorAppendix from './pages/investor/InvestorAppendix';
 import InvestorDeckPage from './pages/investor/InvestorDeckPage';
 import FAQ from './pages/FAQ';
 import Pricing from './pages/Pricing';
+import TheJiTproAdvantage from './pages/TheJiTproAdvantage';
 import FAQLegacy from './pages/FAQLegacy';
 import RobotsNoindex from './components/RobotsNoindex';
 import MainLayout from './components/MainLayout';
@@ -188,6 +189,17 @@ function App() {
               <>
                 <RobotsNoindex />
                 <Pricing />
+              </>
+            }
+          />
+          {/* UNLAUNCHED draft (Design System §83, issue #95): noindex, nofollow, not in
+              navigation, the footer or any sitemap, and not linked from any page. */}
+          <Route
+            path="/the-jitpro-advantage"
+            element={
+              <>
+                <RobotsNoindex />
+                <TheJiTproAdvantage />
               </>
             }
           />
